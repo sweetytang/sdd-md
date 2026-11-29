@@ -64,4 +64,4 @@
    - 对照 `spec.md` 的验收标准逐项核对并勾选 `- [x]`，同步更新 `plan.md` 的 `Handoff` 区块。
 3. **归档（PR 合入前）**：
    - 验收通过后，在同一功能分支将 `specs/changes/<需求目录>` 移至 `specs/archive/`，避免合入后再单独提归档 PR。
-   - 若本次沉淀了新的通用架构或编码规范，提示用户确认是否同步回 `specs/constitution.md` 或注册到 `specs/custom/`。
+   - **规范沉淀（确认后落盘）**：若本次开发或踩坑沉淀出值得长期复用的约定，主动提议落盘位置，**经用户确认后再修改**——全局架构/红线更新 `specs/constitution.md`，已有同主题专项规范更新 `specs/custom/` 对应文件，全新专项领域按 `specs/custom/_template.md` 新建并登记到 `specs/custom/README.md`。

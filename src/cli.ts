@@ -1,4 +1,5 @@
 import { Command } from 'commander';
+import pkg from '../package.json';
 import { runAdd } from './commands/add.js';
 import { runInit } from './commands/init.js';
 import { UserCancelledError } from './utils/prompts.js';
@@ -8,7 +9,7 @@ const program = new Command();
 program
   .name('agent-spec')
   .description('开箱即用、零厂商绑定的纯 Markdown 规范驱动开发（SDD）CLI 工具')
-  .version('0.1.0');
+  .version(pkg.version);
 
 program
   .command('init')
