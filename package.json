@@ -1,8 +1,12 @@
 {
-  "name": "agent-spec",
+  "name": "@sweetang/agent-spec",
   "version": "0.1.0",
   "description": "开箱即用、零厂商绑定的纯 Markdown 规范驱动开发（SDD）CLI 工具",
   "type": "module",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
   "bin": {
     "agent-spec": "dist/cli.js"
   },

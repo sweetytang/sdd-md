@@ -18,8 +18,8 @@
 ### 安装
 
 ```bash
-# 全局安装（发布后）
-npm i -g agent-spec
+# 全局安装
+npm i -g @sweetang/agent-spec
 
 # 或从本仓库本地构建并全局安装
 pnpm install && pnpm build && npm i -g .
