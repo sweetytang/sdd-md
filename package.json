@@ -4,7 +4,7 @@
   "description": "开箱即用、零厂商绑定的纯 Markdown 规范驱动开发（SDD）CLI 工具",
   "type": "module",
   "bin": {
-    "agent-spec": "./dist/cli.js"
+    "agent-spec": "dist/cli.js"
   },
   "files": [
     "dist",
