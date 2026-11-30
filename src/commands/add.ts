@@ -2,7 +2,12 @@ import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as p from '@clack/prompts';
-import { writeFileWithConflict, type ConflictResolver, type WriteOutcome } from '../utils/fs.js';
+import {
+  assertConflictFlags,
+  writeFileWithConflict,
+  type ConflictResolver,
+  type WriteOutcome,
+} from '../utils/fs.js';
 import { getTemplatesDir } from '../utils/paths.js';
 import { promptConflictAction, promptText } from '../utils/prompts.js';
 import { registerCustomSpec, type RegisterStatus } from '../utils/registry.js';
@@ -47,6 +52,7 @@ export function normalizeSpecName(raw: string): { baseName: string; fileName: st
 }
 
 export async function runAdd(rawName?: string, options: AddOptions = {}): Promise<AddResult> {
+  assertConflictFlags(options);
   const cwd = options.cwd ?? process.cwd();
   const customDir = path.join(cwd, 'specs', 'custom');
   const registryPath = path.join(customDir, 'README.md');
@@ -60,10 +66,11 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
   }
 
   const askText = options.promptInput ?? promptText;
-  const interactive = options.interactive ?? !options.silent;
+  const isTTY = Boolean(process.stdin.isTTY);
+  const interactive = options.interactive ?? (!options.silent && isTTY);
 
   let nameInput = rawName;
-  if (!nameInput) {
+  if (nameInput === undefined) {
     if (!interactive) {
       throw new Error('请提供规范名称，例如：sdd-md add project-arch');
     }
@@ -85,23 +92,35 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
 
   let trigger = options.trigger?.trim();
   let summary = options.desc?.trim();
+  let hasExplicitTrigger = Boolean(trigger);
+  let hasExplicitSummary = Boolean(summary);
 
-  if (interactive && trigger === undefined) {
+  if (interactive && options.trigger === undefined) {
     const input = await askText({
       message: '触发条件（何时要求 Agent 必读，直接回车留空使用占位符）',
       placeholder: '如：新增或重构前后端目录与业务模块时',
     });
-    trigger = input || DEFAULT_TRIGGER;
+    if (input) {
+      trigger = input;
+      hasExplicitTrigger = true;
+    } else {
+      trigger = DEFAULT_TRIGGER;
+    }
   } else if (!trigger) {
     trigger = DEFAULT_TRIGGER;
   }
 
-  if (interactive && summary === undefined) {
+  if (interactive && options.desc === undefined) {
     const input = await askText({
       message: '摘要说明（直接回车留空使用占位符）',
       placeholder: '如：前后端标准目录树、模块分层与导入约定',
     });
-    summary = input || DEFAULT_SUMMARY;
+    if (input) {
+      summary = input;
+      hasExplicitSummary = true;
+    } else {
+      summary = DEFAULT_SUMMARY;
+    }
   } else if (!summary) {
     summary = DEFAULT_SUMMARY;
   }
@@ -122,7 +141,9 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
 
   const relPath = path.join('specs', 'custom', fileName);
   const targetPath = path.join(customDir, fileName);
-  const resolveConflict = options.resolveConflict ?? promptConflictAction;
+  // 非 TTY 环境下未显式传入 resolver 时回退为跳过，避免交互提示挂起
+  const resolveConflict =
+    options.resolveConflict ?? (isTTY ? promptConflictAction : undefined);
 
   const outcome = await writeFileWithConflict(targetPath, relPath, content, {
     force: options.force,
@@ -132,11 +153,19 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
 
   let registerStatus: RegisterStatus | 'skipped' = 'skipped';
   if (outcome !== 'skipped') {
-    registerStatus = await registerCustomSpec(registryPath, {
-      fileName,
-      trigger,
-      summary,
-    });
+    registerStatus = await registerCustomSpec(
+      registryPath,
+      {
+        fileName,
+        trigger,
+        summary,
+      },
+      {
+        updateIfExists: outcome === 'overwritten',
+        updateTrigger: hasExplicitTrigger,
+        updateSummary: hasExplicitSummary,
+      },
+    );
   }
 
   if (!options.silent) {
@@ -152,9 +181,11 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
     const regText =
       registerStatus === 'registered'
         ? '已自动登记到：specs/custom/README.md'
-        : registerStatus === 'already_exists'
-          ? '注册表中已存在该条目：specs/custom/README.md（未重复添加）'
-          : '未更新注册表';
+        : registerStatus === 'updated'
+          ? '已更新注册表条目：specs/custom/README.md'
+          : registerStatus === 'already_exists'
+            ? '注册表中已存在该条目：specs/custom/README.md（未重复添加）'
+            : '未更新注册表';
 
     p.note(`${statusText}\n${regText}`, '自定义规范创建结果');
     p.outro(`请前往修改 ${relPath} 补充具体规范内容（可同步微调 specs/custom/README.md 中的触发条件与摘要）。`);

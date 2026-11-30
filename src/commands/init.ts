@@ -1,7 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as p from '@clack/prompts';
-import { writeFileWithConflict, type ConflictResolver, type WriteOutcome } from '../utils/fs.js';
+import {
+  assertConflictFlags,
+  writeFileWithConflict,
+  type ConflictResolver,
+  type WriteOutcome,
+} from '../utils/fs.js';
 import { getTemplatesDir, listTemplateFiles } from '../utils/paths.js';
 import { promptConflictAction } from '../utils/prompts.js';
 
@@ -21,6 +26,7 @@ export interface InitResult {
 }
 
 export async function runInit(options: InitOptions = {}): Promise<InitResult> {
+  assertConflictFlags(options);
   const cwd = options.cwd ?? process.cwd();
   const templatesDir = getTemplatesDir();
   const files = await listTemplateFiles(templatesDir);
@@ -36,7 +42,9 @@ export async function runInit(options: InitOptions = {}): Promise<InitResult> {
     skipped: [],
   };
 
-  const resolveConflict = options.resolveConflict ?? promptConflictAction;
+  // 非 TTY 环境下未显式传入 resolver 时回退为跳过，避免交互提示挂起
+  const resolveConflict =
+    options.resolveConflict ?? (process.stdin.isTTY ? promptConflictAction : undefined);
 
   for (const relPath of files) {
     const sourcePath = path.join(templatesDir, relPath);

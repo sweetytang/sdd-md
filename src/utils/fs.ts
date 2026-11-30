@@ -12,12 +12,19 @@ export interface WriteWithConflictOptions {
   resolveConflict?: ConflictResolver;
 }
 
+export function assertConflictFlags(options: { force?: boolean; skip?: boolean }): void {
+  if (options.force && options.skip) {
+    throw new Error('--force 与 --skip 不能同时使用，请二选一。');
+  }
+}
+
 export async function writeFileWithConflict(
   targetPath: string,
   relPath: string,
   content: string,
   options: WriteWithConflictOptions = {},
 ): Promise<WriteOutcome> {
+  assertConflictFlags(options);
   await mkdir(path.dirname(targetPath), { recursive: true });
 
   if (!existsSync(targetPath)) {

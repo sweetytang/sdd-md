@@ -17,6 +17,7 @@
 
 - **分层原则**：`cli.ts` 只做参数解析与错误退出；`commands/` 负责命令编排；`utils/` 负责纯逻辑与文件操作。
 - **可测试性**：所有交互式提示通过依赖注入的 handler（默认绑定 `@clack/prompts`）调用，确保测试可直接模拟 `skip / overwrite / append` 分支。
+- **非交互安全**：所有交互式提示与默认冲突处理须感知 `process.stdin.isTTY`，确保非 TTY 环境（CI、脚本、AI Shell）下自动走安全默认行为或明确报错退出，绝不挂起。
 - **外部依赖**：保持运行时依赖极简（仅 `commander` 与 `@clack/prompts`），新增第三方依赖前必须先征得用户同意。
 
 ## 3. 编码与风格规范

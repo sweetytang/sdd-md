@@ -91,4 +91,12 @@ describe('sdd-md init', () => {
     expect(forceRes.overwritten).toContain('CLAUDE.md');
     expect((await readFile(path.join(cwd, 'CLAUDE.md'), 'utf8')).trim()).toBe('@AGENTS.md');
   });
+
+  it('同时传入 --force 与 --skip 时报错且不修改文件', async () => {
+    const cwd = await makeTempDir();
+    await expect(runInit({ cwd, force: true, skip: true, silent: true })).rejects.toThrow(
+      /--force 与 --skip 不能同时使用/,
+    );
+    expect(existsSync(path.join(cwd, 'AGENTS.md'))).toBe(false);
+  });
 });

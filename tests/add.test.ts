@@ -78,4 +78,72 @@ describe('sdd-md add', () => {
     const occurrences = withoutComments.split('[project-arch.md](./project-arch.md)').length - 1;
     expect(occurrences).toBe(1);
   });
+
+  it('传入空字符串名称时直接报错，不触发交互提示', async () => {
+    const cwd = await makeTempDir();
+    await runInit({ cwd, silent: true });
+    let prompted = false;
+
+    await expect(
+      runAdd('', {
+        cwd,
+        silent: true,
+        interactive: true,
+        promptInput: async () => {
+          prompted = true;
+          return 'should-not-run';
+        },
+      }),
+    ).rejects.toThrow(/规范名称不能为空/);
+    expect(prompted).toBe(false);
+  });
+
+  it('同时传入 --force 与 --skip 时报错', async () => {
+    const cwd = await makeTempDir();
+    await runInit({ cwd, silent: true });
+
+    await expect(
+      runAdd('project-arch', { cwd, force: true, skip: true, silent: true }),
+    ).rejects.toThrow(/--force 与 --skip 不能同时使用/);
+  });
+
+  it('--force 覆盖已有规范时按需同步更新注册表元数据，未传字段保留原值', async () => {
+    const cwd = await makeTempDir();
+    await runInit({ cwd, silent: true });
+    await runAdd('api-design', {
+      cwd,
+      trigger: '旧触发 | 原条件',
+      desc: '旧摘要说明',
+      silent: true,
+    });
+
+    // 仅传 -t 时更新触发条件，保留原摘要
+    const partial = await runAdd('api-design', {
+      cwd,
+      trigger: '新触发 | 新条件',
+      force: true,
+      silent: true,
+    });
+    expect(partial.outcome).toBe('overwritten');
+    expect(partial.registerStatus).toBe('updated');
+
+    const afterPartial = await readFile(path.join(cwd, 'specs', 'custom', 'README.md'), 'utf8');
+    expect(afterPartial).toContain(
+      '| [api-design.md](./api-design.md) | 新触发 \\| 新条件 | 旧摘要说明 |',
+    );
+
+    // 未传 -t 与 -d 时保留原元数据，不被占位符覆盖
+    const keepMeta = await runAdd('api-design', {
+      cwd,
+      force: true,
+      silent: true,
+    });
+    expect(keepMeta.outcome).toBe('overwritten');
+    expect(keepMeta.registerStatus).toBe('already_exists');
+
+    const afterKeep = await readFile(path.join(cwd, 'specs', 'custom', 'README.md'), 'utf8');
+    expect(afterKeep).toContain(
+      '| [api-design.md](./api-design.md) | 新触发 \\| 新条件 | 旧摘要说明 |',
+    );
+  });
 });
