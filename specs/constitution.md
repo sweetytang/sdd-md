@@ -1,10 +1,10 @@
 # Project Constitution（项目宪章）
 
-> 本文件聚焦 `agent-spec` 项目自身的全局技术栈、架构约束与红线；分发给用户的空白模板位于 `templates/`。
+> 本文件聚焦 `sdd-md` 项目自身的全局技术栈、架构约束与红线；分发给用户的空白模板位于 `templates/`。
 
 ## 1. 项目概述与技术栈
 
-- **核心目标**：将纯 Markdown SDD 规范封装为可全局安装的 npm CLI 工具（`agent-spec init` / `agent-spec add`）。
+- **核心目标**：将纯 Markdown SDD 规范封装为可全局安装的 npm CLI 工具（`sdd-md init` / `sdd-md add`）。
 - **技术栈**：TypeScript + Node.js (>= 18, ESM) + pnpm + `tsup` + `commander` + `@clack/prompts` + `vitest`。
 - **目录约定**：
   - `src/cli.ts`：CLI 入口与子命令注册。

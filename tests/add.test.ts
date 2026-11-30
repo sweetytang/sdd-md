@@ -8,7 +8,7 @@ import { runInit } from '../src/commands/init.js';
 const tempDirs: string[] = [];
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'agent-spec-add-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'sdd-md-add-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -17,11 +17,11 @@ afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-describe('agent-spec add', () => {
-  it('未初始化目录时报错并提示运行 agent-spec init', async () => {
+describe('sdd-md add', () => {
+  it('未初始化目录时报错并提示运行 sdd-md init', async () => {
     const cwd = await makeTempDir();
     await expect(runAdd('project-arch', { cwd, silent: true })).rejects.toThrow(
-      /请先运行 `agent-spec init`/,
+      /请先运行 `sdd-md init`/,
     );
   });
 

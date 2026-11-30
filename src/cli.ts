@@ -7,7 +7,7 @@ import { UserCancelledError } from './utils/prompts.js';
 const program = new Command();
 
 program
-  .name('agent-spec')
+  .name('sdd-md')
   .description('开箱即用、零厂商绑定的纯 Markdown 规范驱动开发（SDD）CLI 工具')
   .version(pkg.version);
 

@@ -17,7 +17,7 @@ export function getTemplatesDir(): string {
     }
     const parent = path.dirname(current);
     if (parent === current) {
-      throw new Error('未找到内置 templates/ 目录，请重新安装 agent-spec。');
+      throw new Error('未找到内置 templates/ 目录，请重新安装 sdd-md。');
     }
     current = parent;
   }

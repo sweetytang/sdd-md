@@ -8,7 +8,7 @@ import { runInit } from '../src/commands/init.js';
 const tempDirs: string[] = [];
 
 async function makeTempDir(): Promise<string> {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'agent-spec-init-'));
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'sdd-md-init-'));
   tempDirs.push(dir);
   return dir;
 }
@@ -17,7 +17,7 @@ afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-describe('agent-spec init', () => {
+describe('sdd-md init', () => {
   it('在空目录完整创建所有 SDD 模板文件与 .gitkeep', async () => {
     const cwd = await makeTempDir();
     const res = await runInit({ cwd, silent: true });

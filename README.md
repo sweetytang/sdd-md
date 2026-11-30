@@ -1,6 +1,6 @@
-# agent-spec
+# sdd-md
 
-一套**开箱即用、零厂商绑定**的纯 Markdown 规范驱动开发（SDD, Spec-Driven Development）CLI 工具与模板包。在任意新项目或老项目根目录运行 `agent-spec init`，即可让所有主流 AI 编程助手（Cursor、Claude Code、Codex、OpenCode、Cline、Roo Code、Antigravity 等）按同一套规则协同工作并无缝交接。
+一套**开箱即用、零厂商绑定**的纯 Markdown 规范驱动开发（SDD, Spec-Driven Development）CLI 工具与模板包。在任意新项目或老项目根目录运行 `sdd-md init`，即可让所有主流 AI 编程助手（Cursor、Claude Code、Codex、OpenCode、Cline、Roo Code、Antigravity 等）按同一套规则协同工作并无缝交接。
 
 ## 设计原则
 
@@ -19,32 +19,32 @@
 
 ```bash
 # 全局安装
-npm i -g @sweetang/agent-spec
+npm i -g sdd-md
 
 # 或从本仓库本地构建并全局安装
 pnpm install && pnpm build && npm i -g .
 ```
 
-### 1. 初始化项目规范：`agent-spec init`
+### 1. 初始化项目规范：`sdd-md init`
 
 在目标项目根目录运行：
 
 ```bash
-agent-spec init
+sdd-md init
 ```
 
 - 自动创建 `AGENTS.md`、`CLAUDE.md` 及完整的 `specs/` 目录。
 - 若目标文件已存在，会交互式询问 **跳过 (Skip) / 覆盖 (Overwrite) / 追加 (Append)**。
 - 非交互参数：`--force`（全部覆盖）、`--skip`（全部跳过）。
 
-### 2. 新增项目特定规范：`agent-spec add`
+### 2. 新增项目特定规范：`sdd-md add`
 
 当项目有特定的长篇约定（如完整的 Monorepo 目录结构、特定前后端模块拆分规则、中间件升级手册等），在项目根目录运行：
 
 ```bash
-agent-spec add project-arch
+sdd-md add project-arch
 # 或带参数直接指定触发条件与摘要
-agent-spec add project-arch --trigger "新增或重构业务模块时" --desc "前后端目录结构与分层约定"
+sdd-md add project-arch --trigger "新增或重构业务模块时" --desc "前后端目录结构与分层约定"
 ```
 
 - 自动基于 `specs/custom/_template.md` 创建 `specs/custom/<规范名>.md`；
@@ -73,7 +73,7 @@ your-repo/
 
 ## 初始化后的 AI 启动提示词
 
-执行 `agent-spec init` 后，将下方对应提示词发送给任意 AI 编程助手即可完成项目宪章填表：
+执行 `sdd-md init` 后，将下方对应提示词发送给任意 AI 编程助手即可完成项目宪章填表：
 
 ### 场景 A：接入现有老项目（自动扫描填表）
 

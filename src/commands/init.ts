@@ -26,7 +26,7 @@ export async function runInit(options: InitOptions = {}): Promise<InitResult> {
   const files = await listTemplateFiles(templatesDir);
 
   if (!options.silent) {
-    p.intro('agent-spec init — 初始化纯 Markdown SDD 规范');
+    p.intro('sdd-md init — 初始化纯 Markdown SDD 规范');
   }
 
   const result: InitResult = {
@@ -72,7 +72,7 @@ export async function runInit(options: InitOptions = {}): Promise<InitResult> {
         '请扫描当前仓库的目录结构、依赖配置与核心代码，补全 AGENTS.md 第 1 节的真实门禁命令，并按项目真实事实填满 specs/constitution.md（不要编造，不确定项列出让我确认）。',
         '推荐：复制下方提示词发给 AI 自动完成初始化',
       );
-    p.outro('如需挂载项目专项规范，可运行 `agent-spec add <规范名>`。');
+    p.outro('如需挂载项目专项规范，可运行 `sdd-md add <规范名>`。');
   }
 
   return result;

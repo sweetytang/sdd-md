@@ -52,11 +52,11 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
   const registryPath = path.join(customDir, 'README.md');
 
   if (!existsSync(registryPath)) {
-    throw new Error('当前目录尚未初始化 agent-spec（未找到 specs/custom/README.md），请先运行 `agent-spec init`。');
+    throw new Error('当前目录尚未初始化 sdd-md（未找到 specs/custom/README.md），请先运行 `sdd-md init`。');
   }
 
   if (!options.silent) {
-    p.intro('agent-spec add — 新增自定义专项规范');
+    p.intro('sdd-md add — 新增自定义专项规范');
   }
 
   const askText = options.promptInput ?? promptText;
@@ -65,7 +65,7 @@ export async function runAdd(rawName?: string, options: AddOptions = {}): Promis
   let nameInput = rawName;
   if (!nameInput) {
     if (!interactive) {
-      throw new Error('请提供规范名称，例如：agent-spec add project-arch');
+      throw new Error('请提供规范名称，例如：sdd-md add project-arch');
     }
     nameInput = await askText({
       message: '请输入新规范名称（如 project-arch、frontend-react）',
